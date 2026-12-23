@@ -1,0 +1,111 @@
+{
+ "rows": [
+  {
+   "order": 1,
+   "period": "Oct",
+   "month": 10,
+   "gain_34_pct": 6.5,
+   "gain_34_p5": 6.28,
+   "gain_34_p95": 6.73,
+   "gain_50_pct": 7.48,
+   "gain_50_p5": 7.09,
+   "gain_50_p95": 7.89,
+   "best_tilt": 45,
+   "best_tilt_gain_pct": 7.93
+  },
+  {
+   "order": 2,
+   "period": "Nov",
+   "month": 11,
+   "gain_34_pct": 11.67,
+   "gain_34_p5": 11.36,
+   "gain_34_p95": 12.0,
+   "gain_50_pct": 18.11,
+   "gain_50_p5": 17.53,
+   "gain_50_p95": 18.71,
+   "best_tilt": 55,
+   "best_tilt_gain_pct": 18.53
+  },
+  {
+   "order": 3,
+   "period": "Dec",
+   "month": 12,
+   "gain_34_pct": 14.44,
+   "gain_34_p5": 14.09,
+   "gain_34_p95": 14.78,
+   "gain_50_pct": 23.79,
+   "gain_50_p5": 23.14,
+   "gain_50_p95": 24.45,
+   "best_tilt": 60,
+   "best_tilt_gain_pct": 25.45
+  },
+  {
+   "order": 4,
+   "period": "Jan",
+   "month": 1,
+   "gain_34_pct": 13.15,
+   "gain_34_p5": 12.82,
+   "gain_34_p95": 13.48,
+   "gain_50_pct": 21.16,
+   "gain_50_p5": 20.53,
+   "gain_50_p95": 21.77,
+   "best_tilt": 60,
+   "best_tilt_gain_pct": 22.07
+  },
+  {
+   "order": 5,
+   "period": "Feb",
+   "month": 2,
+   "gain_34_pct": 8.85,
+   "gain_34_p5": 8.54,
+   "gain_34_p95": 9.13,
+   "gain_50_pct": 12.31,
+   "gain_50_p5": 11.74,
+   "gain_50_p95": 12.82,
+   "best_tilt": 50,
+   "best_tilt_gain_pct": 12.31
+  },
+  {
+   "order": 6,
+   "period": "Mar",
+   "month": 3,
+   "gain_34_pct": 3.29,
+   "gain_34_p5": 3.11,
+   "gain_34_p95": 3.46,
+   "gain_50_pct": 0.88,
+   "gain_50_p5": 0.58,
+   "gain_50_p95": 1.16,
+   "best_tilt": 35,
+   "best_tilt_gain_pct": 3.33
+  },
+  {
+   "order": 7,
+   "period": "Oct\u2013Mar",
+   "month": 0,
+   "gain_34_pct": 9.02,
+   "gain_34_p5": 8.99,
+   "gain_34_p95": 9.04,
+   "gain_50_pct": 12.66,
+   "gain_50_p5": 12.6,
+   "gain_50_p95": 12.71,
+   "best_tilt": 50,
+   "best_tilt_gain_pct": 12.66
+  }
+ ],
+ "meta": [
+  {
+   "label": "build_tilt_simulation.py",
+   "value": "# Builds tilt_simulation_offpeak.json for the dashboard: extra sunlight on south-facing panels\n# tilted 34 or 50 degrees vs a typical 20-degree roof, October-March, Los Angeles (34.05 N).\n# 100 cloudy days (15-20% cloud cover) fall at random in October-March; simulated 2,000 times.\nimport sys, json, numpy as np, pandas as pd\nout, me = sys.argv[1], sys.argv[0]\nrng = np.random.default_rng(7)\nLAT = np.radians(34.05)\ndays = pd.date_range('2010-01-01', '2010-12-31'); N = len(days); month = days.month.values\nOFF = [10, 11, 12, 1, 2, 3]\noffidx = np.where(np.isin(month, OFF))[0]\ng = 2*np.pi/365*(days.day_of_year.values-1)\ndec = (0.006918-0.399912*np.cos(g)+0.070257*np.sin(g)-0.006758*np.cos(2*g)\n       +0.000907*np.sin(2*g)-0.002697*np.cos(3*g)+0.00148*np.sin(3*g))\nH = np.radians(np.arange(-180, 180, 2.5))                       # every 10 minutes\nD, HH = np.meshgrid(dec, H, indexing='ij')\nsinalt = np.sin(LAT)*np.sin(D) + np.cos(LAT)*np.cos(D)*np.cos(HH)\nup = sinalt > 0.02\nam = 1/np.clip(sinalt, 0.02, 1)\nDNI = np.where(up, 1361*0.7**(am**0.678), 0)                   # clear-sky direct beam (Meinel)\nDHI = 0.1*DNI                                                    # clear-sky scattered light\nGHI = DNI*np.clip(sinalt, 0, None) + DHI\nALB = 0.2                                                        # ground reflectance\nTILTS = list(range(20, 71, 5)) + [34]\nTILTS = sorted(set(TILTS))\ncosi = {t: np.clip(np.sin(LAT-np.radians(t))*np.sin(D) + np.cos(LAT-np.radians(t))*np.cos(D)*np.cos(HH), 0, None) for t in TILTS}\ndef plane(dni, dhi, ghi, t):\n    b = np.radians(t)\n    return (dni*cosi[t] + dhi*(1+np.cos(b))/2 + ALB*ghi*(1-np.cos(b))/2).sum(axis=1)\nruns = []\nfor _ in range(2000):\n    c = np.zeros(N); pick = rng.choice(offidx, 100, replace=False); c[pick] = rng.uniform(0.15, 0.20, 100)\n    C = c[:, None]\n    ghi = GHI*(1 - 0.75*C**3.4)                                  # Kasten-Czeplak cloud factor\n    dni = DNI*(1 - C)                                            # direct beam blocked in proportion to cover\n    dhi = np.clip(ghi - dni*np.clip(sinalt, 0, None), 0, None)\n    m = pd.DataFrame({t: plane(dni, dhi, ghi, t) for t in TILTS}).groupby(month).sum()\n    row = {}\n    for t in TILTS:\n        for mo in OFF: row[(t, mo)] = m.loc[mo, t]/m.loc[mo, 20]-1\n        row[(t, 0)] = m.loc[OFF, t].sum()/m.loc[OFF, 20].sum()-1\n    runs.append(row)\nR = pd.DataFrame(runs)\nnames = {10: 'Oct', 11: 'Nov', 12: 'Dec', 1: 'Jan', 2: 'Feb', 3: 'Mar', 0: 'Oct\u2013Mar'}\nrows = []\nfor i, mo in enumerate(OFF + [0]):\n    r = {'order': i + 1, 'period': names[mo], 'month': mo}\n    for t in (34, 50):\n        s = R[(t, mo)]*100\n        r[f'gain_{t}_pct'] = round(float(s.median()), 2)\n        r[f'gain_{t}_p5'] = round(float(s.quantile(.05)), 2)\n        r[f'gain_{t}_p95'] = round(float(s.quantile(.95)), 2)\n    med = {t: float(R[(t, mo)].median()) for t in TILTS}\n    r['best_tilt'] = int(max(med, key=med.get))\n    r['best_tilt_gain_pct'] = round(med[r['best_tilt']]*100, 2)\n    rows.append(r)\ncode = open(me, encoding='utf-8').read()\nmeta = [{'label': 'build_tilt_simulation.py', 'value': code, 'type': 'code', 'lang': 'python'},\n        {'label': 'Method', 'value': 'Clear-sky sunlight from standard formulas, 100 random cloudy days in October-March at 15-20% cover, 2,000 runs; gains are the median, with the 5th-95th percentile range'},\n        {'label': 'Baseline', 'value': 'A south-facing panel tilted 20 degrees, a typical roof pitch'}]\njson.dump({'rows': rows, 'meta': meta}, open(out, 'w', encoding='utf-8'), indent=1)\nprint(pd.DataFrame(rows).to_string())\n",
+   "type": "code",
+   "lang": "python"
+  },
+  {
+   "label": "Method",
+   "value": "Clear-sky sunlight from standard formulas, 100 random cloudy days in October-March at 15-20% cover, 2,000 runs; gains are the median, with the 5th-95th percentile range"
+  },
+  {
+   "label": "Baseline",
+   "value": "A south-facing panel tilted 20 degrees, a typical roof pitch"
+  }
+ ]
+}
