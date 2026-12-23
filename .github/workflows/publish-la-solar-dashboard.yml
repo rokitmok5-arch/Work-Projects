@@ -1,0 +1,35 @@
+name: Publish LA solar dashboard
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - la-solar-dashboard/index.html
+      - .github/workflows/publish-la-solar-dashboard.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}la-solar-dashboard/
+    steps:
+      - uses: actions/checkout@v4
+      # Only the dashboard page is published, not the rest of the repository.
+      - run: |
+          mkdir -p _site/la-solar-dashboard
+          cp la-solar-dashboard/index.html _site/la-solar-dashboard/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+      - id: deploy
+        uses: actions/deploy-pages@v4

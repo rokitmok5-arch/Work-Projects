@@ -2,6 +2,10 @@
 
 An interactive dashboard showing how estimated rooftop solar output in Los Angeles rises and falls with the height of the noon sun, and how much steeper panel tilts could help in the off-peak months (October–March).
 
+**[Open the interactive dashboard](https://rokitmok5-arch.github.io/Work-Projects/la-solar-dashboard/)**
+
+[![Dashboard with six charts of sun angle, solar output and panel tilt by month](dashboard.png)](https://rokitmok5-arch.github.io/Work-Projects/la-solar-dashboard/)
+
 ## What's on the dashboard
 
 | Chart | What it shows |
@@ -17,11 +21,15 @@ March and October are yellow and February and November orange in all four bar ch
 
 ## Files
 
-- `index.html` – the dashboard page. It runs inside Claude's dashboard runtime (which supplies `dash` and `d3`), so it will not render as a standalone web page.
+- `index.html` – the dashboard as a self-contained web page, with its data and chart library built in. Download it and open it in any browser, or use the link above.
+- `claude-dashboard.html` – the version that runs inside Claude's dashboard runtime. `index.html` is built from it.
+- `dashboard.png` – the picture shown above.
 - `data/monthly_sun_and_solar.json` – one row per month: noon sun angle, hours of high sun, daylight hours, estimated output and output per day.
 - `data/tilt_simulation_offpeak.json` – tilt simulation results for October–March, with 5th–95th percentile ranges and each month's best tilt.
 - `scripts/build_dashboard_data.py` – builds the monthly file.
 - `scripts/build_tilt_simulation.py` – runs the tilt simulation (2,000 runs).
+- `scripts/build_standalone.py` – builds `index.html` from `claude-dashboard.html` and the data files.
+- `scripts/d3.min.js` – the [D3](https://d3js.org) 7.9.0 chart library (ISC license), built into `index.html`.
 
 Each data file also carries the code that produced it in its `meta` field.
 
@@ -37,11 +45,12 @@ Each data file also carries the code that produced it in its `meta` field.
 - Output figures are estimates, not metered data, and cover 12 monthly points for Los Angeles County only.
 - The tilt simulation measures sunlight reaching the panel, not electricity produced, and does not show summer losses from a fixed steep tilt.
 
-## Rebuilding the data
+## Rebuilding
 
 ```
 python scripts/build_dashboard_data.py la_solar_hourly_profile_by_geo.csv data/monthly_sun_and_solar.json
 python scripts/build_tilt_simulation.py data/tilt_simulation_offpeak.json
+python scripts/build_standalone.py claude-dashboard.html data scripts/d3.min.js index.html
 ```
 
-The first script needs `la_solar_hourly_profile_by_geo.csv` (about 10 MB), which is not included here. Both need Python with pandas and numpy.
+The first script needs `la_solar_hourly_profile_by_geo.csv` (about 10 MB), which is not included here. The first two need Python with pandas and numpy.
