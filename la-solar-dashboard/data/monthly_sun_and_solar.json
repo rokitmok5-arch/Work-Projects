@@ -1,0 +1,164 @@
+{
+ "rows": [
+  {
+   "month": 1,
+   "month_name": "Jan",
+   "noon_angle": 35.13,
+   "noon_min": 32.89,
+   "noon_max": 38.34,
+   "hours_above_30": 3.35,
+   "daylight_hours": 10.16,
+   "output_gwh": 2453.3,
+   "share_of_year_pct": 5.2,
+   "output_per_day_index": 61.27
+  },
+  {
+   "month": 2,
+   "month_name": "Feb",
+   "noon_angle": 42.94,
+   "noon_min": 38.61,
+   "noon_max": 47.69,
+   "hours_above_30": 5.19,
+   "daylight_hours": 10.94,
+   "output_gwh": 2997.9,
+   "share_of_year_pct": 6.36,
+   "output_per_day_index": 82.9
+  },
+  {
+   "month": 3,
+   "month_name": "Mar",
+   "noon_angle": 53.92,
+   "noon_min": 48.07,
+   "noon_max": 59.81,
+   "hours_above_30": 6.79,
+   "daylight_hours": 11.95,
+   "output_gwh": 4028.6,
+   "share_of_year_pct": 8.55,
+   "output_per_day_index": 100.62
+  },
+  {
+   "month": 4,
+   "month_name": "Apr",
+   "noon_angle": 65.51,
+   "noon_min": 60.19,
+   "noon_max": 70.47,
+   "hours_above_30": 8.01,
+   "daylight_hours": 13.01,
+   "output_gwh": 4377.9,
+   "share_of_year_pct": 9.29,
+   "output_per_day_index": 112.98
+  },
+  {
+   "month": 5,
+   "month_name": "May",
+   "noon_angle": 74.65,
+   "noon_min": 70.78,
+   "noon_max": 77.75,
+   "hours_above_30": 8.78,
+   "daylight_hours": 13.91,
+   "output_gwh": 4827.0,
+   "share_of_year_pct": 10.24,
+   "output_per_day_index": 120.56
+  },
+  {
+   "month": 6,
+   "month_name": "Jun",
+   "noon_angle": 79.0,
+   "noon_min": 77.9,
+   "noon_max": 79.41,
+   "hours_above_30": 9.12,
+   "daylight_hours": 14.38,
+   "output_gwh": 4960.8,
+   "share_of_year_pct": 10.52,
+   "output_per_day_index": 128.03
+  },
+  {
+   "month": 7,
+   "month_name": "Jul",
+   "noon_angle": 77.21,
+   "noon_min": 74.42,
+   "noon_max": 79.13,
+   "hours_above_30": 8.98,
+   "daylight_hours": 14.18,
+   "output_gwh": 4835.8,
+   "share_of_year_pct": 10.26,
+   "output_per_day_index": 120.78
+  },
+  {
+   "month": 8,
+   "month_name": "Aug",
+   "noon_angle": 69.79,
+   "noon_min": 64.88,
+   "noon_max": 74.17,
+   "hours_above_30": 8.39,
+   "daylight_hours": 13.42,
+   "output_gwh": 4768.4,
+   "share_of_year_pct": 10.11,
+   "output_per_day_index": 119.09
+  },
+  {
+   "month": 9,
+   "month_name": "Sep",
+   "noon_angle": 59.06,
+   "noon_min": 53.47,
+   "noon_max": 64.52,
+   "hours_above_30": 7.38,
+   "daylight_hours": 12.42,
+   "output_gwh": 4342.4,
+   "share_of_year_pct": 9.21,
+   "output_per_day_index": 112.07
+  },
+  {
+   "month": 10,
+   "month_name": "Oct",
+   "noon_angle": 47.44,
+   "noon_min": 42.09,
+   "noon_max": 53.08,
+   "hours_above_30": 5.92,
+   "daylight_hours": 11.36,
+   "output_gwh": 3842.2,
+   "share_of_year_pct": 8.15,
+   "output_per_day_index": 95.96
+  },
+  {
+   "month": 11,
+   "month_name": "Nov",
+   "noon_angle": 37.72,
+   "noon_min": 34.42,
+   "noon_max": 41.76,
+   "hours_above_30": 4.07,
+   "daylight_hours": 10.43,
+   "output_gwh": 3048.1,
+   "share_of_year_pct": 6.47,
+   "output_per_day_index": 78.67
+  },
+  {
+   "month": 12,
+   "month_name": "Dec",
+   "noon_angle": 32.99,
+   "noon_min": 32.52,
+   "noon_max": 34.26,
+   "hours_above_30": 2.61,
+   "daylight_hours": 9.93,
+   "output_gwh": 2660.9,
+   "share_of_year_pct": 5.64,
+   "output_per_day_index": 66.46
+  }
+ ],
+ "meta": [
+  {
+   "label": "build_dashboard_data.py",
+   "value": "# Builds monthly_sun_and_solar.json for the dashboard: one row per month.\n# Inputs: la_solar_hourly_profile_by_geo.csv (estimated hourly split of 2010 solar_pot).\n# Sun angles come from standard solar-position formulas for Los Angeles (34.05 N, 118.24 W).\nimport sys, json, numpy as np, pandas as pd\nsrc, out, me = sys.argv[1], sys.argv[2], sys.argv[0]\nLAT = 34.05\nd = pd.read_csv(src)\nco = d[d.area_type == 'county']                      # Los Angeles County, the only county row\nm = co.groupby('month').agg(kwh=('est_kwh_month_hour', 'sum'), days=('days_in_month', 'first'))\nyear_kwh = m.kwh.sum()\nm['output_gwh'] = m.kwh / 1e6\nm['share_of_year_pct'] = m.kwh / year_kwh * 100\nm['output_per_day_index'] = (m.kwh / m.days) / (year_kwh / 365) * 100   # year-average day = 100\ndays = pd.date_range('2010-01-01', '2010-12-31')\ng = 2 * np.pi / 365 * (days.day_of_year.values - 1)\ndec = np.degrees(0.006918 - 0.399912*np.cos(g) + 0.070257*np.sin(g) - 0.006758*np.cos(2*g)\n                 + 0.000907*np.sin(2*g) - 0.002697*np.cos(3*g) + 0.00148*np.sin(3*g))\nphi, dr = np.radians(LAT), np.radians(dec)\ndef hours_above(alt):\n    c = (np.sin(np.radians(alt)) - np.sin(phi)*np.sin(dr)) / (np.cos(phi)*np.cos(dr))\n    return 2 * np.degrees(np.arccos(np.clip(c, -1, 1))) / 15\nsun = pd.DataFrame({'month': days.month, 'noon': 90 - LAT + dec,\n                    'daylight': hours_above(-0.833), 'above30': hours_above(30)})\ns = sun.groupby('month').agg(noon_angle=('noon', 'mean'), noon_min=('noon', 'min'), noon_max=('noon', 'max'),\n                             daylight_hours=('daylight', 'mean'), hours_above_30=('above30', 'mean'))\nnames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']\nrows = []\nfor i in range(1, 13):\n    rows.append({'month': i, 'month_name': names[i-1],\n                 'noon_angle': round(float(s.noon_angle[i]), 2), 'noon_min': round(float(s.noon_min[i]), 2),\n                 'noon_max': round(float(s.noon_max[i]), 2), 'hours_above_30': round(float(s.hours_above_30[i]), 2),\n                 'daylight_hours': round(float(s.daylight_hours[i]), 2), 'output_gwh': round(float(m.output_gwh[i]), 1),\n                 'share_of_year_pct': round(float(m.share_of_year_pct[i]), 2),\n                 'output_per_day_index': round(float(m.output_per_day_index[i]), 2)})\ncode = open(me, encoding='utf-8').read()\nmeta = [{'label': 'build_dashboard_data.py', 'value': code, 'type': 'code', 'lang': 'python'},\n        {'label': 'Input', 'value': 'la_solar_hourly_profile_by_geo.csv (Los Angeles County rows), built from the LA Energy Atlas 2016 solar_pot (2010) and CAISO Daily Renewables Watch hourly solar PV, 2013-2017'},\n        {'label': 'Sun angle', 'value': 'Calculated for Los Angeles, 34.05 N, for each day of 2010, then averaged by month'}]\njson.dump({'rows': rows, 'meta': meta}, open(out, 'w', encoding='utf-8'), indent=1)\nprint(pd.DataFrame(rows).to_string())\n",
+   "type": "code",
+   "lang": "python"
+  },
+  {
+   "label": "Input",
+   "value": "la_solar_hourly_profile_by_geo.csv (Los Angeles County rows), built from the LA Energy Atlas 2016 solar_pot (2010) and CAISO Daily Renewables Watch hourly solar PV, 2013-2017"
+  },
+  {
+   "label": "Sun angle",
+   "value": "Calculated for Los Angeles, 34.05 N, for each day of 2010, then averaged by month"
+  }
+ ]
+}
