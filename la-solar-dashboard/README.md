@@ -27,9 +27,9 @@ Each data file also carries the code that produced it in its `meta` field.
 
 ## Data and method
 
-- **Solar potential:** LA Energy Atlas 2016 (`solar_pot`, 2010), Kaggle dataset `josephko/la-energy-atlas-2016` (CC0).
-- **Hourly and monthly pattern:** CAISO Daily Renewables Watch hourly solar PV, 2013–2017 (Kaggle "Renewables 2010–2018"), adjusted for capacity growth and applied to Los Angeles County's yearly total. Days missing from the CAISO file are left out, not filled.
-- **Sun angles:** standard solar-position formulas for Los Angeles (34.05° N), 2010.
+- **Solar potential:** [LA Energy Atlas 2016](https://www.kaggle.com/datasets/josephko/la-energy-atlas-2016) by Joseph Ko on Kaggle (`solar_pot`, 2010).
+- **Hourly and monthly pattern:** CAISO Daily Renewables Watch hourly solar PV, 2013–2017 ([California Renewable Production 2010–2018](https://www.kaggle.com/datasets/cheedcheed/california-renewable-production-20102018) by Sid Ghodke on Kaggle), adjusted for capacity growth and applied to Los Angeles County's yearly total. Days missing from the CAISO file are left out, not filled.
+- **Sun angles:** standard solar-position formulas for Los Angeles (34.05° N), 2010, checked against [Griffith Observatory's noon sun heights](https://griffithobservatory.lacity.gov/explore/observing-the-sky/whats-in-the-sky/the-sun/).
 - **Tilt simulation:** clear-sky sunlight from standard formulas, with 100 random days of 15–20% cloud cover in October–March, repeated 2,000 times.
 
 ## Limits
